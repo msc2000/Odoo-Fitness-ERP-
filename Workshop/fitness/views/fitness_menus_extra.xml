@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Menu Items -->
+    <menuitem id="menu_fitness_feedback" name="Feedback" parent="fitness_menu_root" sequence="40"/>
+    <menuitem id="menu_member_feedback" name="Member Feedback" parent="menu_fitness_feedback" action="fitness.action_member_feedback"/>
+
+    <!-- Scheduled Action for Auto-Expire Memberships -->
+    <record id="ir_cron_auto_expire_memberships" model="ir.cron">
+        <field name="name">Auto-Expire Memberships</field>
+        <field name="model_id" ref="model_fitness_member"/>
+        <field name="state">code</field>
+        <field name="code">model.auto_expire_memberships()</field>
+        <field name="user_id" ref="base.user_admin"/>
+        <field name="interval_number">1</field>
+        <field name="interval_type">days</field>
+        <field name="active">True</field>
+    </record>
+</odoo>

@@ -1,0 +1,9 @@
+<odoo>
+    <menuitem id="fitness_menu_root" name="Fitness"/>
+    <menuitem id="fitness_payment_menu" name="Payments" parent="fitness_menu_root" action="action_fitness_payment" sequence="9998"/>
+    <menuitem id="fitness_payment_due_menu" name="Payments Due" parent="fitness_menu_root" action="action_fitness_payment_due" sequence="9999"/>
+    <menuitem id="fitness_monthly_sales_menu" name="Monthly Sales" parent="fitness_menu_root" action="action_fitness_payment_monthly_sales" sequence="10000"/>
+    <menuitem id="fitness_member_menu" name="Members" parent="fitness_menu_root" action="action_fitness_member" sequence="10"/>
+    <menuitem id="fitness_trainer_menu" name="Trainers" parent="fitness_menu_root" action="action_fitness_trainer" sequence="20"/>
+    <menuitem id="fitness_class_menu" name="Classes" parent="fitness_menu_root" action="action_fitness_class" sequence="30"/>
+</odoo>

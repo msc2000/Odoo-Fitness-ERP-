@@ -1,0 +1,7 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_fitness_member,access_fitness_member,model_fitness_member,base.group_user,1,1,1,1
+access_fitness_trainer,access_fitness_trainer,model_fitness_trainer,base.group_user,1,1,1,1
+access_fitness_class,access_fitness_class,model_fitness_class,base.group_user,1,1,1,1
+access_member_feedback,access_member_feedback,model_member_feedback,base.group_user,1,1,1,1
+access_fitness_payment,access_fitness_payment,model_fitness_payment,base.group_user,1,1,1,1
+access_membership_package,access_membership_package,model_membership_package,base.group_user,1,1,1,1

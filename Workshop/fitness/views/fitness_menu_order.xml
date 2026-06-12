@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="fitness_member_menu" model="ir.ui.menu">
+        <field name="sequence">10</field>
+    </record>
+    <record id="fitness_trainer_menu" model="ir.ui.menu">
+        <field name="sequence">20</field>
+    </record>
+    <record id="fitness_class_menu" model="ir.ui.menu">
+        <field name="sequence">30</field>
+    </record>
+    <record id="menu_fitness_feedback" model="ir.ui.menu">
+        <field name="sequence">40</field>
+    </record>
+    <record id="fitness_payment_menu" model="ir.ui.menu">
+        <field name="sequence">50</field>
+    </record>
+    <record id="fitness_payment_due_menu" model="ir.ui.menu">
+        <field name="sequence">60</field>
+    </record>
+    <record id="fitness_monthly_sales_menu" model="ir.ui.menu">
+        <field name="sequence">70</field>
+    </record>
+</odoo>

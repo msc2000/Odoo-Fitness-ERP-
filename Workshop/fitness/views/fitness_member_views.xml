@@ -1,0 +1,118 @@
+<odoo>
+    <record id="view_fitness_member_tree" model="ir.ui.view">
+        <field name="name">fitness.member.tree</field>
+        <field name="model">fitness.member</field>
+        <field name="arch" type="xml">
+            <list decoration-success="state == 'active'" decoration-danger="state == 'cancelled'" decoration-warning="state == 'expired'" decoration-info="state == 'draft'">
+                <field name="name"/>
+                <field name="phone"/>
+                <field name="email"/>
+                <field name="membership_type"/>
+                <field name="state" widget="badge"
+                    decoration-success="state == 'active'"
+                    decoration-danger="state == 'cancelled'"
+                    decoration-warning="state == 'expired'"
+                    decoration-info="state == 'draft'"/>
+                <field name="trainer_id"/>
+                <field name="monthly_fee"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_fitness_member_form" model="ir.ui.view">
+        <field name="name">fitness.member.form</field>
+        <field name="model">fitness.member</field>
+        <field name="arch" type="xml">
+            <form string="Fitness Member">
+                <sheet>
+
+                    <group string="Member Information">
+                        <group>
+                            <field name="name"/>
+                            <field name="phone"/>
+                            <field name="email"/>
+                            <field name="partner_id" invisible="1"/>
+                        </group>
+
+                        <group>
+                            <field name="membership_type"/>
+                            <field name="monthly_fee"/>
+                            <field name="include_classes_in_invoice"/>
+                            <field name="amount_due" readonly="1"/>
+                            <field name="start_date"/>
+                            <field name="end_date"/>
+                            <field name="number_of_months"/>
+                        </group>
+                    </group>
+
+                    <separator string="Trainer &amp; Class Selection"/>
+
+                    <group>
+
+                        <group string="Primary Trainer">
+                            <field name="trainer_image" widget="image" readonly="1" invisible="not trainer_id"/>
+                            <field name="trainer_id" domain="[('available','=',True)]"/>
+                        </group>
+
+                        <group string="Additional Information">
+                            <field name="additional_notes" nolabel="1"/>
+                        </group>
+
+                    </group>
+
+                    <group string="Classes">
+                        <field name="selected_class_ids" nolabel="1">
+                            <list>
+                                <field name="name" string="Class"/>
+                                <field name="trainer_id" string="Trainer"/>
+                                <field name="schedule_date" string="Date"/>
+                                <field name="duration" string="Duration (hrs)"/>
+                                <field name="available_seats" string="Seats Available"/>
+                            </list>
+                        </field>
+                    </group>
+
+                    <group string="Status">
+                        <field name="duration_days" readonly="1"/>
+                        <field name="active_membership"/>
+
+                        <field name="state" widget="badge"
+                            decoration-success="state == 'active'"
+                            decoration-danger="state == 'cancelled'"
+                            decoration-warning="state == 'expired'"
+                            decoration-info="state == 'draft'"
+                            readonly="1"/>
+                    </group>
+
+                    <notebook>
+                        <page string="Classes">
+                            <field name="enrolled_class_ids"
+                                widget="many2many_tags"
+                                readonly="1"/>
+                        </page>
+                    </notebook>
+
+                </sheet>
+
+                <footer>
+                    <button name="activate_membership" type="object" string="Activate" class="btn-primary"/>
+                    <button name="cancel_membership" type="object" string="Cancel" class="btn-secondary"/>
+                    <button name="expire_membership" type="object" string="Expire" class="btn-secondary"/>
+                </footer>
+
+            </form>
+        </field>
+    </record>
+
+    <record id="action_fitness_member" model="ir.actions.act_window">
+        <field name="name">Fitness Members</field>
+        <field name="res_model">fitness.member</field>
+        <field name="view_mode">list,form</field>
+
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">
+                Create fitness members and manage their membership state.
+            </p>
+        </field>
+    </record>
+</odoo>

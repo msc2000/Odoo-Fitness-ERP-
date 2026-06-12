@@ -1,0 +1,241 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="seq_fitness_payment" model="ir.sequence">
+        <field name="name">Fitness Payment</field>
+        <field name="code">fitness.payment</field>
+        <field name="prefix">PAY/%(year)s/</field>
+        <field name="padding">5</field>
+    </record>
+
+    <!-- LIST VIEW -->
+    <record id="view_fitness_payment_tree" model="ir.ui.view">
+        <field name="name">fitness.payment.tree</field>
+        <field name="model">fitness.payment</field>
+        <field name="arch" type="xml">
+            <list decoration-success="payment_status == 'paid'"
+                  decoration-danger="payment_status == 'overdue'"
+                  decoration-warning="payment_status == 'partial'"
+                  decoration-info="payment_status == 'due'"
+                  decoration-muted="state == 'cancelled'">
+                <field name="name" string="Reference"/>
+                <field name="payment_date" string="Date"/>
+                <field name="due_date" string="Due Date"/>
+                <field name="member_id" string="Member"/>
+                <field name="package_id" string="Package"/>
+                <field name="transaction_type" widget="badge"
+                    decoration-success="transaction_type == 'sale'"
+                    decoration-warning="transaction_type == 'expense'"/>
+                <field name="payment_method" string="Method"/>
+                <field name="amount_due" string="Amount Due" sum="Total Due"/>
+                <field name="amount_paid" string="Received" sum="Total Received"/>
+                <field name="balance" string="Balance" sum="Total Balance"/>
+                <field name="payment_status" widget="badge"
+                    decoration-success="payment_status == 'paid'"
+                    decoration-danger="payment_status == 'overdue'"
+                    decoration-warning="payment_status == 'partial'"
+                    decoration-info="payment_status == 'due'"/>
+                <field name="state" widget="badge"
+                    decoration-success="state == 'posted'"
+                    decoration-danger="state == 'cancelled'"
+                    decoration-info="state == 'draft'"/>
+            </list>
+        </field>
+    </record>
+
+    <!-- FORM VIEW -->
+    <record id="view_fitness_payment_form" model="ir.ui.view">
+        <field name="name">fitness.payment.form</field>
+        <field name="model">fitness.payment</field>
+        <field name="arch" type="xml">
+            <form>
+                <header>
+                    <button name="action_post" type="object" string="Mark as Received"
+                        class="btn-primary" invisible="state != 'draft'"/>
+                    <button name="action_cancel" type="object" string="Cancel"
+                        invisible="state != 'posted'"/>
+                    <button name="action_reset_to_draft" type="object" string="Reset to Draft"
+                        invisible="state != 'cancelled'"/>
+                    <field name="state" widget="statusbar" statusbar_visible="draft,posted,cancelled"/>
+                </header>
+                <sheet>
+                    <div class="oe_button_box" name="button_box">
+                        <button class="oe_stat_button" icon="fa-money" type="button">
+                            <field name="payment_status" widget="statinfo" string="Payment Status"/>
+                        </button>
+                    </div>
+                    <div class="oe_title">
+                        <h1><field name="name" readonly="1"/></h1>
+                    </div>
+                    <group string="Payment Details">
+                        <group>
+                            <field name="payment_date"/>
+                            <field name="due_date"/>
+                            <field name="payment_method"/>
+                            <field name="transaction_type"/>
+                        </group>
+                        <group>
+                            <field name="member_id"/>
+                            <field name="membership_type" readonly="1"/>
+                            <field name="membership_price" readonly="1" string="Membership Fee"/>
+                            <field name="class_id"/>
+                        </group>
+                    </group>
+                    <group string="Financials">
+                        <group>
+                            <field name="amount_due" string="Total Amount Due"/>
+                            <field name="amount" string="Amount Paid"/>
+                            <field name="amount_paid" string="Amount Received" readonly="1"/>
+                            <field name="balance" string="Balance Remaining" readonly="1"/>
+                        </group>
+                        <group invisible="transaction_type != 'sale'">
+                            <field name="cost_amount" string="Cost / Expense"/>
+                            <field name="profit_loss" string="Profit / Loss" readonly="1"/>
+                        </group>
+                    </group>
+                    <group string="Notes">
+                        <field name="notes" nolabel="1"/>
+                    </group>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+
+    <!-- SEARCH VIEW -->
+    <record id="view_fitness_payment_search" model="ir.ui.view">
+        <field name="name">fitness.payment.search</field>
+        <field name="model">fitness.payment</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="name" string="Reference"/>
+                <field name="member_id" string="Member"/>
+                <field name="package_id" string="Package"/>
+                <!-- Status filters -->
+                <filter name="received" string="Received" domain="[('state', '=', 'posted')]"/>
+                <filter name="draft" string="Pending" domain="[('state', '=', 'draft')]"/>
+                <filter name="cancelled" string="Cancelled" domain="[('state', '=', 'cancelled')]"/>
+                <separator/>
+                <!-- Payment status filters -->
+                <filter name="paid" string="Fully Paid" domain="[('payment_status', '=', 'paid')]"/>
+                <filter name="partial" string="Partial" domain="[('payment_status', '=', 'partial')]"/>
+                <filter name="due" string="Due" domain="[('payment_status', '=', 'due')]"/>
+                <filter name="overdue" string="Overdue" domain="[('payment_status', '=', 'overdue')]"/>
+                <separator/>
+                <filter name="income" string="Income" domain="[('transaction_type', '=', 'sale')]"/>
+                <filter name="expenses" string="Expenses" domain="[('transaction_type', '=', 'expense')]"/>
+                <separator/>
+                <filter name="group_by_date" string="Date" context="{'group_by': 'payment_date:month'}"/>
+                <filter name="group_by_status" string="Payment Status" context="{'group_by': 'payment_status'}"/>
+                <filter name="group_by_member" string="Member" context="{'group_by': 'member_id'}"/>
+                <filter name="group_by_package" string="Package" context="{'group_by': 'package_id'}"/>
+                <filter name="group_by_method" string="Payment Method" context="{'group_by': 'payment_method'}"/>
+            </search>
+        </field>
+    </record>
+
+    <!-- PIVOT VIEW -->
+    <record id="view_fitness_payment_pivot" model="ir.ui.view">
+        <field name="name">fitness.payment.pivot</field>
+        <field name="model">fitness.payment</field>
+        <field name="arch" type="xml">
+            <pivot string="Payment Analysis">
+                <field name="payment_date" type="row" interval="month"/>
+                <field name="transaction_type" type="col"/>
+                <field name="amount_due" type="measure"/>
+                <field name="amount_paid" type="measure"/>
+                <field name="balance" type="measure"/>
+                <field name="profit_loss" type="measure"/>
+            </pivot>
+        </field>
+    </record>
+
+    <!-- GRAPH VIEW -->
+    <record id="view_fitness_payment_graph" model="ir.ui.view">
+        <field name="name">fitness.payment.graph</field>
+        <field name="model">fitness.payment</field>
+        <field name="arch" type="xml">
+            <graph string="Payment Analysis" type="bar">
+                <field name="payment_date" type="row" interval="month"/>
+                <field name="amount_paid" type="measure"/>
+                <field name="balance" type="measure"/>
+                <field name="profit_loss" type="measure"/>
+            </graph>
+        </field>
+    </record>
+
+    <!-- ACTIONS -->
+    <record id="action_fitness_payment" model="ir.actions.act_window">
+        <field name="name">Payments</field>
+        <field name="res_model">fitness.payment</field>
+        <field name="view_mode">list,form,pivot,graph</field>
+        <field name="context">{'search_default_received': 1}</field>
+    </record>
+
+    <!-- PAYMENTS DUE LIST VIEW (no state column) -->
+    <record id="view_fitness_payment_due_tree" model="ir.ui.view">
+        <field name="name">fitness.payment.due.tree</field>
+        <field name="model">fitness.payment</field>
+        <field name="arch" type="xml">
+            <list decoration-danger="payment_status == 'overdue'"
+                  decoration-warning="payment_status == 'partial'"
+                  decoration-info="payment_status == 'due'">
+                <field name="name" string="Reference"/>
+                <field name="payment_date" string="Date"/>
+                <field name="due_date" string="Due Date"/>
+                <field name="member_id" string="Member"/>
+                <field name="payment_method" string="Method"/>
+                <field name="amount_due" string="Amount Due" sum="Total Due"/>
+                <field name="amount_paid" string="Received" sum="Total Received"/>
+                <field name="balance" string="Balance" sum="Total Balance"/>
+                <field name="payment_status" widget="badge"
+                    decoration-danger="payment_status == 'overdue'"
+                    decoration-warning="payment_status == 'partial'"
+                    decoration-info="payment_status == 'due'"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="action_fitness_payment_due" model="ir.actions.act_window">
+        <field name="name">Payments Due</field>
+        <field name="res_model">fitness.payment</field>
+        <field name="view_mode">list,form</field>
+        <field name="domain">[('payment_status', 'in', ['due', 'overdue', 'partial']), ('state', '!=', 'cancelled')]</field>
+        <field name="context">{'search_default_group_by_status': 1}</field>
+        <field name="view_ids" eval="[(5, 0, 0), (0, 0, {'view_mode': 'list', 'view_id': ref('view_fitness_payment_due_tree')})]" />
+    </record>
+
+    <record id="action_fitness_payment_sales" model="ir.actions.act_window">
+        <field name="name">Sales Analysis</field>
+        <field name="res_model">fitness.payment</field>
+        <field name="view_mode">pivot,graph,list</field>
+        <field name="domain">[('transaction_type', '=', 'sale'), ('state', '=', 'posted')]</field>
+        <field name="context">{'search_default_group_by_date': 1}</field>
+    </record>
+
+    <record id="action_fitness_payment_profit_loss" model="ir.actions.act_window">
+        <field name="name">Profit / Loss</field>
+        <field name="res_model">fitness.payment</field>
+        <field name="view_mode">pivot,graph,list</field>
+        <field name="domain">[('state', '=', 'posted')]</field>
+        <field name="context">{'search_default_group_by_type': 1}</field>
+    </record>
+    <record id="action_fitness_payment_monthly_sales" model="ir.actions.act_window">
+        <field name="name">Monthly Sales</field>
+        <field name="res_model">fitness.payment</field>
+        <field name="view_mode">graph,pivot</field>
+        <field name="domain">[('transaction_type', '=', 'sale'), ('state', '=', 'posted')]</field>
+        <field name="context">{'search_default_group_by_date': 1}</field>
+    </record>
+
+    <record id="view_fitness_payment_monthly_graph" model="ir.ui.view">
+        <field name="name">fitness.payment.monthly.graph</field>
+        <field name="model">fitness.payment</field>
+        <field name="arch" type="xml">
+            <graph string="Monthly Sales" type="bar" stacked="0">
+                <field name="payment_date" type="row" interval="month"/>
+                <field name="amount_paid" type="measure" string="Sales"/>
+            </graph>
+        </field>
+    </record>
+
+</odoo>

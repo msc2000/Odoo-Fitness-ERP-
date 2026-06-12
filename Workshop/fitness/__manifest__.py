@@ -1,0 +1,20 @@
+{
+    'name': 'Fitness Management',
+    'version': '1.0',
+    'category': 'Services',
+    'summary': 'Manage gym members, trainers, and fitness class schedules',
+    'depends': ['base', 'mail', 'calendar'],
+    'application': True,
+    'installable': True,
+    'data': [
+        'security/ir.model.access.csv',
+        'views/fitness_member_views.xml',
+        'views/fitness_trainer_views.xml',
+        'views/fitness_class_views.xml',
+        'views/fitness_payment_views.xml',
+        'views/fitness_extra_views.xml',
+        'views/fitness_menus.xml',
+        'views/fitness_menus_extra.xml',
+        'views/fitness_menu_order.xml',
+    ],
+}

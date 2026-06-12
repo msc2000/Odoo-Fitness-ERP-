@@ -1,0 +1,119 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Member Feedback Views -->
+    <record id="view_member_feedback_tree" model="ir.ui.view">
+        <field name="name">member.feedback.tree</field>
+        <field name="model">member.feedback</field>
+        <field name="arch" type="xml">
+            <list decoration-danger="rating == '1'"
+                  decoration-warning="rating == '2'"
+                  decoration-info="rating == '3'"
+                  decoration-success="rating == '4'"
+                  decoration-primary="rating == '5'">
+                <field name="member_id"/>
+                <field name="trainer_id"/>
+                <field name="class_id"/>
+                <field name="rating" widget="badge"
+                    decoration-danger="rating == '1'"
+                    decoration-warning="rating == '2'"
+                    decoration-info="rating == '3'"
+                    decoration-success="rating == '4'"
+                    decoration-primary="rating == '5'"/>
+                <field name="feedback_date"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_member_feedback_form" model="ir.ui.view">
+        <field name="name">member.feedback.form</field>
+        <field name="model">member.feedback</field>
+        <field name="arch" type="xml">
+            <form>
+                <sheet>
+                    <group>
+                        <field name="member_id"/>
+                        <field name="trainer_id"/>
+                        <field name="rating" widget="badge"
+                            decoration-danger="rating == '1'"
+                            decoration-warning="rating == '2'"
+                            decoration-info="rating == '3'"
+                            decoration-success="rating == '4'"
+                            decoration-primary="rating == '5'"/>
+                        <field name="feedback_date"/>
+                    </group>
+                    <group string="Feedback">
+                        <field name="feedback_text" nolabel="1"/>
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_member_feedback" model="ir.actions.act_window">
+        <field name="name">Member Feedback</field>
+        <field name="res_model">member.feedback</field>
+        <field name="view_mode">list,form</field>
+    </record>
+
+    <!-- Membership Package Views -->
+    <record id="view_membership_package_tree" model="ir.ui.view">
+        <field name="name">membership.package.tree</field>
+        <field name="model">membership.package</field>
+        <field name="arch" type="xml">
+            <list decoration-success="member_count &gt; 0" decoration-muted="active == False">
+                <field name="name" widget="badge"
+                    decoration-info="name == 'basic'"
+                    decoration-warning="name == 'premium'"
+                    decoration-primary="name == 'vip'"
+                    string="Package"/>
+                <field name="member_count" string="No. of Members"/>
+                <field name="total_revenue" string="Total Profit"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_membership_package_form" model="ir.ui.view">
+        <field name="name">membership.package.form</field>
+        <field name="model">membership.package</field>
+        <field name="arch" type="xml">
+            <form>
+                <sheet>
+                    <div class="oe_button_box" name="button_box">
+                        <button class="oe_stat_button" icon="fa-users" type="object" name="action_view_members">
+                            <field name="member_count" widget="statinfo" string="Members"/>
+                        </button>
+                        <button class="oe_stat_button" icon="fa-money" type="button">
+                            <field name="total_revenue" widget="statinfo" string="Total Profit"/>
+                        </button>
+                    </div>
+                    <group>
+                        <field name="name"/>
+                        <field name="active" widget="boolean_button"/>
+                    </group>
+                    <group string="Members">
+                        <field name="member_ids" readonly="1" nolabel="1">
+                            <list>
+                                <field name="name"/>
+                                <field name="membership_type" widget="badge"
+                                    decoration-info="membership_type == 'basic'"
+                                    decoration-warning="membership_type == 'premium'"
+                                    decoration-primary="membership_type == 'vip'"/>
+                                <field name="state" widget="badge"
+                                    decoration-success="state == 'active'"
+                                    decoration-warning="state == 'draft'"
+                                    decoration-danger="state in ('expired', 'cancelled')"/>
+                                <field name="amount_due" string="Amount"/>
+                            </list>
+                        </field>
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_membership_package" model="ir.actions.act_window">
+        <field name="name">Membership Packages</field>
+        <field name="res_model">membership.package</field>
+        <field name="view_mode">list,form</field>
+    </record>
+</odoo>
